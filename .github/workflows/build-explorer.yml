@@ -28,7 +28,7 @@ jobs:
         run: |
           call configure.cmd -DARCH=amd64
           cd output-VS-amd64
-          ninja explorer browseui filebrowser shell32 shlwapi shdocvw comctl32
+          ninja explorer browseui filebrowser shell32 shlwapi shdocvw comctl32 ieframe
 
       - name: Package Binaries
         shell: cmd
@@ -41,8 +41,10 @@ jobs:
           copy output-VS-amd64\dll\win32\shlwapi\shlwapi.dll release_pkg\shlwapi.dll
           copy output-VS-amd64\dll\win32\shdocvw\shdocvw.dll release_pkg\shdocvw.dll
           copy output-VS-amd64\dll\win32\comctl32\comctl32.dll release_pkg\comctl32.dll
+          copy output-VS-amd64\dll\win32\ieframe\ieframe.dll release_pkg\ieframe.dll
           type nul > release_pkg\explorer.exe.local
           type nul > release_pkg\filebrowser.exe.local
+          type nul > release_pkg\regsvr32.exe.local
 
       - name: Upload Ready-to-Use Package
         uses: actions/upload-artifact@v4
