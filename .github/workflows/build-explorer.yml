@@ -1,0 +1,51 @@
+name: Build ReactOS Explorer (x64 - SDK 26100)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-explorer-bundle:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout ReactOS (Shallow)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Install Flex & Bison
+        shell: cmd
+        run: choco install winflexbison3 -y --no-progress
+
+      - name: Setup MSVC x64 with Windows 11 26100 SDK
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: amd64
+          sdk: 10.0.26100.0
+
+      - name: Configure & Build Explorer Bundle
+        shell: cmd
+        run: |
+          call configure.cmd -DARCH=amd64
+          cd output-VS-amd64
+          ninja explorer browseui filebrowser shell32 shlwapi shdocvw comctl32
+
+      - name: Package Binaries
+        shell: cmd
+        run: |
+          mkdir release_pkg
+          copy output-VS-amd64\base\shell\explorer\explorer.exe release_pkg\explorer.exe
+          copy output-VS-amd64\base\shell\filebrowser\filebrowser.exe release_pkg\filebrowser.exe
+          copy output-VS-amd64\dll\win32\browseui\browseui.dll release_pkg\browseui.dll
+          copy output-VS-amd64\dll\win32\shell32\shell32.dll release_pkg\shell32.dll
+          copy output-VS-amd64\dll\win32\shlwapi\shlwapi.dll release_pkg\shlwapi.dll
+          copy output-VS-amd64\dll\win32\shdocvw\shdocvw.dll release_pkg\shdocvw.dll
+          copy output-VS-amd64\dll\win32\comctl32\comctl32.dll release_pkg\comctl32.dll
+          type nul > release_pkg\explorer.exe.local
+          type nul > release_pkg\filebrowser.exe.local
+
+      - name: Upload Ready-to-Use Package
+        uses: actions/upload-artifact@v4
+        with:
+          name: ReactOS-Desktop-x64-26100
+          path: release_pkg/*
